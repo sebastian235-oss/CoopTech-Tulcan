@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.local
+db/*.db
+*.db
+.DS_Store
+Thumbs.db
+
+# Datos locales (subir por Streamlit upload o Secrets)
+data/*.csv
+!data/.gitkeep
