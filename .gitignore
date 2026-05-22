@@ -9,6 +9,8 @@ db/*.db
 .DS_Store
 Thumbs.db
 
-# Datos locales (subir por Streamlit upload o Secrets)
+# Datos locales
 data/*.csv
 !data/.gitkeep
+muestras_para_carga/
+data/ejemplos/

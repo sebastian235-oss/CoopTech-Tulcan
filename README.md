@@ -59,15 +59,29 @@ python etl/load_to_sqlite.py data/demo_socios.csv
 3. **Main file:** `app/streamlit_app.py`
 4. Carga datos por **Cargar / Scoring** si no incluyes CSV en el repo.
 
+## Archivos de ejemplo
+
+```bash
+python scripts/generate_ejemplos.py
+```
+
+Genera en `data/ejemplos/`:
+- `socios_ejemplo.csv` — 12 socios (3 por cada nivel de riesgo)
+- `resultados_ejemplo.csv` — predicciones del modelo
+- `plantilla_socio_manual.csv` — base para evaluación manual
+
+En el dashboard: sección **Archivos ejemplo** o **Evaluación manual**.
+
 ## Estructura
 
 ```
 ├── app/streamlit_app.py
+├── app/ui_theme.py
 ├── etl/load_to_sqlite.py
+├── scripts/generate_ejemplos.py
 ├── predict.py
 ├── modelo_mora_futura.pkl
-├── config.json
-├── data/
+├── data/ejemplos/
 └── requirements.txt
 ```
 

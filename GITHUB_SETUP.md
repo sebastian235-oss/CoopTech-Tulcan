@@ -1,26 +1,11 @@
-# Subir a GitHub
+# GitHub y deploy (Streamlit Cloud)
 
-El proyecto ya tiene commit local en la rama `main`.
+## 1. Subir el proyecto a GitHub
 
-## Opción A — Repo nuevo en GitHub (web)
+### Primera vez (repo nuevo)
 
-1. Ve a [github.com/new](https://github.com/new)
-2. Nombre sugerido: `mora-prevencion-demo` (público o privado)
-3. **No** marques “Add README” (ya existe en el proyecto)
-4. Crea el repo y copia la URL, por ejemplo:
-   `https://github.com/TU_USUARIO/mora-prevencion-demo.git`
-
-En PowerShell:
-
-```powershell
-cd C:\Users\Gabriel\Downloads\modelo_mora_produccion
-git remote add origin https://github.com/TU_USUARIO/mora-prevencion-demo.git
-git push -u origin main
-```
-
-## Opción B — Repo que ya tienes
-
-Si ya creaste el repo en GitHub:
+1. Crea un repo vacío en [github.com/new](https://github.com/new) (sin README).
+2. En PowerShell:
 
 ```powershell
 cd C:\Users\Gabriel\Downloads\modelo_mora_produccion
@@ -28,28 +13,85 @@ git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
 git push -u origin main
 ```
 
-Si `origin` ya existe:
+### Si ya tienes commits locales
 
 ```powershell
-git remote set-url origin https://github.com/TU_USUARIO/TU_REPO.git
+cd C:\Users\Gabriel\Downloads\modelo_mora_produccion
+git status
+git add app/ predict.py config.json requirements.txt modelo_mora_futura.pkl README.md .gitignore .streamlit/ scripts/ etl/
+git commit -m "Dashboard prevencion mora Streamlit"
 git push -u origin main
 ```
 
-## Opción C — Desde Cursor
+### Desde Cursor
 
-1. Panel **Source Control** → **Publish Branch**
-2. Elige la cuenta de GitHub y el nombre del repo
-3. Confirma el push
+- Panel **Source Control** → **Publish Branch** o **Push**.
 
-## Deploy Streamlit Cloud
+**Incluir en el repo:** `modelo_mora_futura.pkl` (~14 MB). Sin él, el deploy no puede hacer scoring.
 
-1. [share.streamlit.io](https://share.streamlit.io) → Sign in with GitHub
-2. **New app** → selecciona el repo → rama `main`
+**No subir:** `muestras_para_carga/`, `data/demo_socios.csv`, `.env` (están en `.gitignore`).
+
+---
+
+## 2. Deploy en Streamlit Community Cloud (gratis)
+
+1. Entra a [share.streamlit.io](https://share.streamlit.io) e inicia sesión con **GitHub**.
+2. **Create app** → elige tu repositorio y rama `main`.
 3. **Main file path:** `app/streamlit_app.py`
-4. Deploy
+4. **App URL:** la que te asignen (ej. `https://tu-app.streamlit.app`).
+5. Clic en **Deploy**.
 
-El modelo `.pkl` (~14 MB) ya está en el commit.
+Primera vez puede tardar 3–5 min (instala `requirements.txt` y LightGBM).
 
-## Datos de demo
+### En producción: cargar datos
 
-`data/demo_socios.csv` está en `.gitignore` (privacidad/tamaño). En local ya lo tienes; en Streamlit Cloud usa **Cargar / Scoring** para subir el CSV.
+El deploy **no** trae tus CSV de prueba. En la app publicada:
+
+1. Abre **Cargar datos**.
+2. Sube `muestras_para_carga/socios_para_scoring.csv` (generado en tu PC).
+3. **Ejecutar scoring**.
+
+---
+
+## 3. Generar archivos de prueba (en tu PC)
+
+```powershell
+cd C:\Users\Gabriel\Downloads\modelo_mora_produccion
+python scripts/generate_muestras.py
+```
+
+Salida en `muestras_para_carga/`:
+
+| Archivo | Uso |
+|---------|-----|
+| `socios_para_scoring.csv` | Subir en **Cargar datos** |
+| `socios_mini_5.csv` | Prueba rápida (5 socios) |
+| `resultados_esperados_referencia.csv` | Comparar predicciones (opcional) |
+
+---
+
+## 4. Problemas frecuentes
+
+| Problema | Solución |
+|----------|----------|
+| App sin modelo | Verifica que `modelo_mora_futura.pkl` está en GitHub |
+| Error de memoria | Sube `socios_mini_5.csv` en lugar del archivo grande |
+| Push rechazado | `git pull origin main --rebase` y vuelve a push |
+| pkl > 100 MB | Usa [Git LFS](https://git-lfs.com/) |
+
+---
+
+## 5. Comandos útiles
+
+```powershell
+# Correr local
+streamlit run app/streamlit_app.py
+
+# Ver remoto
+git remote -v
+
+# Actualizar GitHub después de cambios
+git add -A
+git commit -m "Descripcion del cambio"
+git push
+```
